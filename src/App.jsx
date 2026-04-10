@@ -48,7 +48,7 @@ export default function App() {
       <aside className="w-80 min-w-[280px] bg-white border-r border-gray-200 flex flex-col shadow-sm z-10">
         <div className="px-5 pt-5 pb-3 border-b border-gray-100">
           <h1 className="text-lg font-bold text-gray-900 leading-tight">
-            🐄 Farm Map Catalunya
+            🐄 Granges Catalunya
           </h1>
           <p className="text-xs text-gray-400 mt-0.5">
             Planificació ramadera · Instrucció nº 1
