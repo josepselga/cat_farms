@@ -1,4 +1,12 @@
-import * as turf from '@turf/turf';
+import {
+  point,
+  buffer,
+  union,
+  featureCollection,
+  difference,
+  bboxPolygon,
+  distance,
+} from '@turf/turf';
 
 /**
  * Parse a DMS coordinate string like "42.0º 8.0' 33.0498''" into decimal degrees.
@@ -38,22 +46,22 @@ export function farmLatLng(farm) {
  * @param {object} properties
  */
 export function buildBuffer(lng, lat, radiusMetres, properties = {}) {
-  const pt = turf.point([lng, lat]);
-  return turf.buffer(pt, radiusMetres / 1000, { units: 'kilometers', steps: 32, properties });
+  const pt = point([lng, lat]);
+  return buffer(pt, radiusMetres / 1000, { units: 'kilometers', steps: 32, properties });
 }
 
 /**
  * Build a buffer around a LineString (road).
  */
 export function buildRoadBuffer(lineGeoJson, radiusMetres) {
-  return turf.buffer(lineGeoJson, radiusMetres / 1000, { units: 'kilometers', steps: 16 });
+  return buffer(lineGeoJson, radiusMetres / 1000, { units: 'kilometers', steps: 16 });
 }
 
 /**
  * Build a buffer around a Polygon (urban area).
  */
 export function buildPolyBuffer(polygonGeoJson, radiusMetres) {
-  return turf.buffer(polygonGeoJson, radiusMetres / 1000, { units: 'kilometers', steps: 16 });
+  return buffer(polygonGeoJson, radiusMetres / 1000, { units: 'kilometers', steps: 16 });
 }
 
 /**
@@ -64,7 +72,7 @@ export function unionAll(features) {
   let result = features[0];
   for (let i = 1; i < features.length; i++) {
     try {
-      const u = turf.union(turf.featureCollection([result, features[i]]));
+      const u = union(featureCollection([result, features[i]]));
       if (u) result = u;
     } catch {
       // skip invalid geometries
@@ -84,7 +92,7 @@ export function calcFreeZone(boundingPoly, exclusionPolygons) {
   if (!exclusionUnion) return boundingPoly;
 
   try {
-    return turf.difference(turf.featureCollection([boundingPoly, exclusionUnion]));
+    return difference(featureCollection([boundingPoly, exclusionUnion]));
   } catch {
     return null;
   }
@@ -96,12 +104,12 @@ export function calcFreeZone(boundingPoly, exclusionPolygons) {
 export function bboxFromLeafletBounds(bounds) {
   const sw = bounds.getSouthWest();
   const ne = bounds.getNorthEast();
-  return turf.bboxPolygon([sw.lng, sw.lat, ne.lng, ne.lat]);
+  return bboxPolygon([sw.lng, sw.lat, ne.lng, ne.lat]);
 }
 
 /**
  * Compute the distance (metres) between two [lng, lat] points.
  */
 export function distanceMetres(lngLat1, lngLat2) {
-  return turf.distance(turf.point(lngLat1), turf.point(lngLat2), { units: 'kilometers' }) * 1000;
+  return distance(point(lngLat1), point(lngLat2), { units: 'kilometers' }) * 1000;
 }

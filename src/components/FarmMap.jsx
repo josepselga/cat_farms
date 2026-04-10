@@ -57,6 +57,7 @@ function LazyFarmPopup({ farm, allFarms }) {
 }
 
 function SpeciesLegend({ farms }) {
+  const [isOpen, setIsOpen] = useState(true);
   const species = useMemo(() => {
     const seen = new Set();
     farms.forEach((f) => { if (f.esp_cie) seen.add(f.esp_cie); });
@@ -66,15 +67,41 @@ function SpeciesLegend({ farms }) {
   if (species.length === 0) return null;
 
   return (
-    <div className="absolute bottom-8 right-3 z-[1000] bg-white/95 backdrop-blur border border-gray-200 rounded-xl shadow-md p-3 max-h-64 overflow-y-auto">
-      <p className="text-xs font-semibold text-gray-700 mb-2">Espècies</p>
-      {species.map((sp) => (
-        <div key={sp} className="flex items-center gap-2 py-0.5">
-          <span className="w-3.5 h-3.5 rounded-full flex-shrink-0 border-2 border-white shadow-sm"
-            style={{ backgroundColor: speciesColor(sp) }} />
-          <span className="text-xs text-gray-600 whitespace-nowrap">{sp}</span>
+    <div className="absolute bottom-6 right-3 z-[1000] flex flex-col items-end gap-2">
+      {isOpen ? (
+        <div className="bg-white/95 backdrop-blur border border-gray-200 rounded-2xl shadow-xl p-3.5 max-h-64 overflow-y-auto w-48 transition-all">
+          <div className="flex items-center justify-between mb-2.5">
+            <p className="text-xs font-bold text-gray-800 uppercase tracking-wider">Espècies</p>
+            <button 
+              onClick={() => setIsOpen(false)}
+              className="text-gray-400 hover:text-gray-600 p-1"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+          <div className="space-y-1.5">
+            {species.map((sp) => (
+              <div key={sp} className="flex items-center gap-2.5 group">
+                <span className="w-3 h-3 rounded-full flex-shrink-0 border border-black/5 shadow-sm"
+                  style={{ backgroundColor: speciesColor(sp) }} />
+                <span className="text-xs text-gray-600 truncate group-hover:text-gray-900 transition-colors">{sp}</span>
+              </div>
+            ))}
+          </div>
         </div>
-      ))}
+      ) : (
+        <button
+          onClick={() => setIsOpen(true)}
+          className="bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg p-3 text-gray-700 hover:bg-white transition-all active:scale-95"
+          aria-label="Mostrar llegenda"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16m-7 6h7" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }

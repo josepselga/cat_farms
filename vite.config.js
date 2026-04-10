@@ -6,4 +6,19 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   base: '/',
   plugins: [react(), tailwindcss()],
+  build: {
+    chunkSizeWarningLimit: 1000,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('react')) return 'vendor-react';
+            if (id.includes('leaflet')) return 'vendor-leaflet';
+            if (id.includes('@turf')) return 'vendor-turf';
+            return 'vendor';
+          }
+        },
+      },
+    },
+  },
 })
